@@ -665,7 +665,7 @@ export default function PartnerWizard() {
               <Field label="GST number" required error={errors.gst}>
                 <input className={input} value={ownership.gst} onChange={(e) => setOwnership({ ...ownership, gst: e.target.value.toUpperCase() })} placeholder="29ABCDE1234F1Z5" />
               </Field>
-              <Field label="TAN" required error={errors.tan}>
+              <Field label="TAN" error={errors.tan}>
                 <input className={input} value={ownership.tan} onChange={(e) => setOwnership({ ...ownership, tan: e.target.value.toUpperCase() })} />
               </Field>
               <Field label="Ownership proof" required error={errors.ownershipProof}>
@@ -715,7 +715,7 @@ export default function PartnerWizard() {
             </Group>
 
             <Group title="UPI" note="Quicker for small settlements. Either this or the account above, or both.">
-              <Field label="UPI ID" required error={errors.upiId}>
+              <Field label="UPI ID" error={errors.upiId}>
                 <input
                   className={input}
                   value={bank.upiId}
@@ -725,7 +725,7 @@ export default function PartnerWizard() {
                   spellCheck={false}
                 />
               </Field>
-              <Field label="Name on the UPI account" required error={errors.upiName}>
+              <Field label="Name on the UPI account" error={errors.upiName}>
                 <input className={input} value={bank.upiName} onChange={(e) => setBank({ ...bank, upiName: e.target.value })} />
               </Field>
               <Field label="How you would rather be paid" required error={errors.preferred}>
