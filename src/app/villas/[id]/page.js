@@ -177,20 +177,28 @@ export default async function Page({ params, searchParams }) {
             {villa.place}
           </p>
 
-          <p className="mt-4 flex items-center gap-2 border-l-[3px] border-action-500 pl-3 text-[15px] font-semibold text-ink-900">
-            {villa.layout}
-            <Info size={15} className="text-ink-400" />
-          </p>
+          {villa.layout && (
+            <p className="mt-4 flex items-center gap-2 border-l-[3px] border-action-500 pl-3 text-[15px] font-semibold text-ink-900">
+              {villa.layout}
+              <Info size={15} className="text-ink-400" />
+            </p>
+          )}
 
           <ul className="mt-3 space-y-2 text-[14px] text-ink-700">
-            <li className="flex gap-2.5">
-              <Bed size={19} className="mt-0.5 shrink-0 text-ink-600" />
-              {detail.bedrooms} Bedrooms, {detail.beds}, {detail.baths} Bathrooms
-            </li>
-            <li className="flex gap-2.5">
-              <Users size={19} className="mt-0.5 shrink-0 text-ink-600" />
-              Sleeps {detail.sleeps} Guests, can accommodate {detail.extra} more guests at extra cost
-            </li>
+            {/* Only what the listing actually says — a partner villa without
+                these printed "Bedrooms, , Bathrooms". */}
+            {(detail.bedrooms || detail.beds || detail.baths) && (
+              <li className="flex gap-2.5">
+                <Bed size={19} className="mt-0.5 shrink-0 text-ink-600" />
+                {[detail.bedrooms && `${detail.bedrooms} Bedrooms`, detail.beds, detail.baths && `${detail.baths} Bathrooms`].filter(Boolean).join(', ')}
+              </li>
+            )}
+            {detail.sleeps && (
+              <li className="flex gap-2.5">
+                <Users size={19} className="mt-0.5 shrink-0 text-ink-600" />
+                Sleeps {detail.sleeps} Guests{detail.extra ? `, can accommodate ${detail.extra} more guests at extra cost` : ''}
+              </li>
+            )}
           </ul>
 
           <p className="mt-3 text-[13px] font-bold uppercase tracking-[0.08em] text-action-500">

@@ -229,6 +229,9 @@ export function asProperty(item) {
     hours: d.hours || '',
     offer: item.off || 0,
     from: item.price,
+    // The villa pages and the booking page read `price`, as on the site's
+    // own villas; without it a partner villa showed ₹0.
+    price: item.price || 0,
     was: item.was || 0,
     image: photos[0] || '',
     photos,

@@ -405,7 +405,7 @@ export default function BookingForm({
                 <span className="text-xl font-extrabold text-ink-900">
                   {inr(bar.mode === 'total' ? total : price)}
                 </span>
-                {bar.mode !== 'total' && was && (
+                {bar.mode !== 'total' && was > 0 && (
                   <span className="text-[14px] font-semibold text-red-500 line-through">
                     {inr(was)}
                   </span>

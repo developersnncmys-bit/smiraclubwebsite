@@ -52,7 +52,7 @@ export default function BookingBar({ name, layout, price, was, taxes, bookHref, 
           <div className="min-w-0 flex-1 lg:flex-none lg:text-right">
             <p className="flex items-baseline gap-1.5 whitespace-nowrap lg:justify-end">
               <span className="text-xl font-extrabold text-ink-900">{inr(price)}</span>
-              {was && (
+              {was > price && (
                 <span className="text-[13px] font-semibold text-red-500 line-through">{inr(was)}</span>
               )}
             </p>
