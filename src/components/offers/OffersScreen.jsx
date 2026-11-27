@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Info } from 'lucide-react';
+import { ArrowRight, Copy, Info, Ticket } from 'lucide-react';
 import {
   couponOffers, offerCategories, packageOffers, promoOffers,
 } from '@/lib/content';
@@ -60,7 +60,59 @@ function PanelCard({ offer, children }) {
  * a discount. They keep their own card rather than being forced into one
  * shape, and the tabs decide which you see.
  */
-export default function OffersScreen({ art = {} }) {
+const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
+
+/** What a desk offer takes off, in a few words. */
+const takesOff = (o) =>
+  o.kind === 'Percent off' ? `${o.value}% OFF` : o.kind === 'Flat off' ? `${inr(o.value)} OFF` : o.kind;
+
+/** One of the desk's coupon offers, with its code to copy. */
+function DeskCoupon({ o }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(o.coupon);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* the code is on screen to type */
+    }
+  };
+  const lines = [
+    o.kind === 'Percent off' && o.maxDiscount ? `Up to ${inr(o.maxDiscount)} off` : '',
+    o.minSpend ? `On a spend of ${inr(o.minSpend)} or more` : '',
+    o.appliesTo?.length ? `For ${o.appliesTo.join(' & ').toLowerCase()}` : 'On membership and bookings',
+    o.endsOn ? `Valid till ${new Date(o.endsOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}` : '',
+  ].filter(Boolean);
+  return (
+    <article className="overflow-hidden rounded-2xl bg-white shadow-card">
+      <div className="flex items-center justify-between gap-4 bg-gradient-to-r from-[#dbe9ff] to-[#b9d3ff] p-5">
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-bold leading-snug text-[#0b3b8c]">{o.name}</h2>
+          {o.description && <p className="mt-1 text-[13px] text-[#0b3b8c]/80">{o.description}</p>}
+        </div>
+        <p className="shrink-0 whitespace-nowrap text-2xl font-extrabold text-[#0b3b8c]">{takesOff(o)}</p>
+      </div>
+      <div className="flex items-center justify-between gap-3 border-b border-dashed border-surface-line px-5 py-3">
+        <span className="flex items-center gap-2 font-mono text-[15px] font-bold tracking-wider text-ink-900">
+          <Ticket size={16} className="text-action-500" /> {o.coupon}
+        </span>
+        <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-1.5 text-[13px] font-semibold text-action-500">
+          <Copy size={14} /> {copied ? 'Copied' : 'Copy code'}
+        </button>
+      </div>
+      <ul className="space-y-2 px-5 py-4">
+        {lines.map((line) => (
+          <li key={line} className="flex items-center gap-2.5 text-[13px] font-medium text-ink-700">
+            <Info size={15} className="shrink-0 text-ink-400" /> {line}
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+export default function OffersScreen({ art = {}, desk = [] }) {
   const [tab, setTab] = useState('All');
 
   /**
@@ -90,8 +142,10 @@ export default function OffersScreen({ art = {} }) {
       coupons: tab === 'All' ? [] : couponOffers.filter((c) => c.category === tab),
     };
   }, [tab]);
+  // The desk's own coupon codes lead the All tab.
+  const codes = tab === 'All' ? desk : [];
 
-  const count = packages.length + promos.length + coupons.length;
+  const count = packages.length + promos.length + coupons.length + codes.length;
 
   return (
     <div className="pb-10">
@@ -132,6 +186,8 @@ export default function OffersScreen({ art = {} }) {
           </p>
         ) : (
           <div className="mt-4 space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0 2xl:grid-cols-3">
+            {codes.map((o) => <DeskCoupon key={o.id} o={o} />)}
+
             {packages.map((offer) => (
               <PanelCard key={offer.id} offer={{ ...offer, image: art[offer.id] || offer.image }}>
                 <p className="mt-4 text-[14px] text-white/90">Starting from</p>
