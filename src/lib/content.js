@@ -26,7 +26,8 @@ export const site = {
    */
   phone: '+919833733477',
   phoneLabel: '+91 98337 33477',
-  whatsapp: 'https://wa.me/919833733477',
+  // The "(Ref: WEB)" tells the CRM this chat came from the website.
+  whatsapp: `https://wa.me/919833733477?text=${encodeURIComponent('Hi Smira Club, I would like to know more. (Ref: WEB)')}`,
 };
 
 /** The hero carousel — three slides, as the 1/3 counter in the design says. */
