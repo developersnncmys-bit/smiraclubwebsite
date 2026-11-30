@@ -18,7 +18,7 @@ import { image } from '@/lib/images';
 import { StayDates } from '@/components/hotels/StayChooser';
 import { defaultStay, ymd } from '@/lib/format';
 import { asProperty, deskItem, iconForAmenity } from '@/lib/desk';
-import { mapLinks } from '@/lib/maps';
+import { embedUrl, mapLinks } from '@/lib/maps';
 
 /** Every villa the site knows about, from both lists. */
 const ALL = [...villaResults, ...villas];
@@ -139,6 +139,7 @@ export default async function Page({ params, searchParams }) {
   // The listing’s own coordinates when it has them, so the pin is the
   // property and not whatever Google makes of a typed address.
   const place = mapLinks({ gps: detail.gps, address: detail.address, name: villa.name });
+  const embed = embedUrl({ gps: detail.gps, address: detail.address, name: villa.name });
   /** The search that led here rides along, so Review Booking reads the same stay. */
   const carry = new URLSearchParams(query).toString();
 
@@ -357,12 +358,23 @@ export default async function Page({ params, searchParams }) {
             <span className="font-semibold text-ink-900">Address:</span> {detail.address}
           </p>
 
-          <div className={`mt-4 grid gap-3 ${place.pano ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {embed && (
+            <iframe
+              title={`Map of ${villa.name}`}
+              src={embed}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="mt-4 h-64 w-full rounded-xl border-0 sm:h-80"
+            />
+          )}
+
+          <div className={`mt-3 grid gap-3 ${place.pano ? 'grid-cols-2' : 'grid-cols-1'}`}>
             <a
               href={place.map}
               target="_blank"
               rel="noreferrer"
-              className="flex h-24 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#dfeae2] to-[#c9dcd2] text-[13px] font-semibold text-ink-800 transition hover:brightness-95"
+              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#dfeae2] to-[#c9dcd2] text-[13px] font-semibold text-ink-800 transition hover:brightness-95"
             >
               <Expand size={17} />
               Expand Map
@@ -372,7 +384,7 @@ export default async function Page({ params, searchParams }) {
                 href={place.pano}
                 target="_blank"
                 rel="noreferrer"
-                className="flex h-24 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#e3e7ee] to-[#cfd7e4] text-[13px] font-semibold text-ink-800 transition hover:brightness-95"
+                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#e3e7ee] to-[#cfd7e4] text-[13px] font-semibold text-ink-800 transition hover:brightness-95"
               >
                 <Navigation size={17} />
                 Street View

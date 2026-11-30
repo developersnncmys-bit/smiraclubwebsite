@@ -72,3 +72,24 @@ export function mapLinks({ gps, address, name } = {}) {
     exact: false,
   };
 }
+
+/**
+ * The address of a map that can sit inside the page (an iframe).
+ *
+ * With NEXT_PUBLIC_GOOGLE_MAPS_KEY set — and the "Maps Embed API" switched
+ * on for that key in Google Cloud — it is Google's official embed. Without a
+ * key it is Google's keyless embed, which needs nothing switched on.
+ */
+export function embedUrl({ gps, address, name } = {}) {
+  const at = coordsOf(gps);
+  const where = String(address || '').trim();
+  const titled = String(name || '').trim();
+  const known = titled && where.toLowerCase().startsWith(titled.toLowerCase());
+  const text = at ? `${at.lat},${at.lng}` : [known ? '' : titled, where].filter(Boolean).join(', ');
+  if (!text) return null;
+  const q = encodeURIComponent(text);
+  const key = String(process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY || '').trim();
+  return key
+    ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(key)}&q=${q}&zoom=15`
+    : `https://www.google.com/maps?q=${q}&z=15&output=embed`;
+}

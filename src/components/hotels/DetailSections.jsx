@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Check, Crown, Expand, Info, Navigation, ShieldCheck } from 'lucide-react';
 import Icon from '@/components/ui/Icon';
-import { mapLinks } from '@/lib/maps';
+import { embedUrl, mapLinks } from '@/lib/maps';
 import AllAmenities from '@/components/hotels/AllAmenities';
 import {
   hotelAmenities,
@@ -151,6 +151,7 @@ export function ReviewsCard({ rating, reviews, href, id = 'reviews' }) {
 
 export function LocationCard({ address, nearby, gps = '', name = '', id = 'location' }) {
   const place = mapLinks({ gps, address, name });
+  const embed = embedUrl({ gps, address, name });
 
   return (
     <DetailCard id={id} title="Location">
@@ -158,12 +159,23 @@ export function LocationCard({ address, nearby, gps = '', name = '', id = 'locat
         <span className="font-semibold text-ink-900">Address:</span> {address}
       </p>
 
-      <div className={`mt-4 grid gap-3 ${place.pano ? 'grid-cols-2' : 'grid-cols-1'}`}>
+      {embed && (
+        <iframe
+          title={`Map of ${name || 'the property'}`}
+          src={embed}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+          className="mt-4 h-64 w-full rounded-xl border-0 sm:h-80"
+        />
+      )}
+
+      <div className={`mt-3 grid gap-3 ${place.pano ? 'grid-cols-2' : 'grid-cols-1'}`}>
         <a
           href={place.map}
           target="_blank"
           rel="noreferrer"
-          className="flex h-24 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#dfeae2] to-[#c9dcd2] text-[13px] font-semibold text-ink-800 transition hover:brightness-95"
+          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#dfeae2] to-[#c9dcd2] text-[13px] font-semibold text-ink-800 transition hover:brightness-95"
         >
           <Expand size={17} />
           Expand Map
@@ -173,7 +185,7 @@ export function LocationCard({ address, nearby, gps = '', name = '', id = 'locat
             href={place.pano}
             target="_blank"
             rel="noreferrer"
-            className="flex h-24 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#e3e7ee] to-[#cfd7e4] text-[13px] font-semibold text-ink-800 transition hover:brightness-95"
+            className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#e3e7ee] to-[#cfd7e4] text-[13px] font-semibold text-ink-800 transition hover:brightness-95"
           >
             <Navigation size={17} />
             Street View
