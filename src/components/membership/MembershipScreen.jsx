@@ -1410,8 +1410,9 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
                   onChange={(e) => setSharing(e.target.checked)}
                   className="mt-0.5 h-5 w-5 shrink-0 accent-action-500"
                 />
-                <span className="text-[13.5px] lg:text-[15px] font-bold leading-snug text-ink-900">
-                  Share Your Membership Benefits With Your Relatives &amp; Friends
+                <span className="text-[13.5px] lg:text-[15px] font-medium leading-snug text-ink-900">
+                  <strong className="font-bold">Extended Benefits:</strong> Share &amp; Enjoy with Family &amp; Friends, with
+                  validity up to 5 years before your first booking!
                   <span className="ml-1.5 rounded-full bg-surface-soft px-2 py-0.5 align-middle text-[11px] font-semibold text-ink-500">
                     Optional
                   </span>
