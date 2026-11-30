@@ -224,6 +224,10 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
   // was in the total of everybody who did not notice the box.
   const [sharing, setSharing] = useState(false);
   const [agreed, setAgreed] = useState(true);
+  // The Free Stay food condition: left for the member to tick themselves,
+  // so nobody can say they were not told.
+  const [foodAgreed, setFoodAgreed] = useState(false);
+  const allAgreed = agreed && foodAgreed;
 
   /**
    * The coupon, as the desk has it on the Offers page.
@@ -458,6 +462,8 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
       setSharing(Boolean(r.sharing));
       if (Array.isArray(r.quiz) && r.quiz.length) setQuiz(r.quiz);
       setAgreed(true);
+      // They ticked both before signing in to pay.
+      setFoodAgreed(true);
     } catch {
       /* storage blocked or garbled: they simply choose again */
     }
@@ -539,7 +545,7 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
   };
 
   const payNow = () => {
-    if (joining || !agreed) return;
+    if (joining || !allAgreed) return;
     if (mustPick()) return undefined;
     // Not signed in: sign in or register first, then carry on to pay.
     // Signed in means the same here as on the profile page — a session, a
@@ -574,7 +580,7 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
   }, [resumePay]);
 
   const join = async () => {
-    if (joining || !agreed) return;
+    if (joining || !allAgreed) return;
     if (left > 0) return;
     // Read it now rather than trust the first render, which may not have it yet.
     const current = profile || loadProfile();
@@ -1434,6 +1440,19 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
               </span>
             </label>
 
+            <label className="mt-4 flex cursor-pointer gap-3">
+              <input
+                type="checkbox"
+                checked={foodAgreed}
+                onChange={(e) => setFoodAgreed(e.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-action-500"
+              />
+              <span className="text-[12.5px] lg:text-[14px] leading-relaxed text-ink-900">
+                I agree: breakfast and lunch or dinner are compulsory for Free Stay (Adult ₹999–₹1,499, Child ₹599–₹999).
+                Maharashtra Saturday and festival stays are discounted, not free.
+              </span>
+            </label>
+
             <a
               href="/more/terms"
               className="mt-5 block text-center text-[13.5px] lg:text-[15px] font-semibold text-action-500 underline"
@@ -1509,8 +1528,8 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
                 <button
                   type="button"
                   onClick={payNow}
-                  disabled={!agreed || joining}
-                  title={agreed ? undefined : 'Agree to the terms first'}
+                  disabled={!allAgreed || joining}
+                  title={allAgreed ? undefined : 'Tick both boxes to agree first'}
                   style={{ backgroundImage: plan.gradientAcross }}
                   className="mt-5 w-full rounded-lg py-4 text-[12.5px] lg:text-[14px] font-bold uppercase tracking-wide text-white shadow-card transition hover:brightness-105 disabled:opacity-50"
                 >
@@ -1577,8 +1596,8 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
             <button
               type="button"
               onClick={payNow}
-              disabled={!agreed || joining}
-              title={agreed ? undefined : 'Agree to the terms first'}
+              disabled={!allAgreed || joining}
+              title={allAgreed ? undefined : 'Tick both boxes to agree first'}
               style={{ backgroundImage: plan.gradientAcross }}
               className="min-w-[10.5rem] shrink-0 rounded-lg px-8 py-4 text-[12.5px] lg:text-[14px] font-bold uppercase tracking-wide text-white shadow-card transition hover:brightness-105 disabled:opacity-50"
             >
