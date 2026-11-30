@@ -501,6 +501,14 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
   const gross = plan.fee + sharingPrice;
   const discount = Math.min(applied?.off || 0, gross);
   const total = useMemo(() => gross - discount, [gross, discount]);
+  /**
+   * The online payment processing fee, 2.36% on top — the server adds the
+   * same, so what Razorpay asks for is what is shown here. `total` stays the
+   * membership price; `payable` is what is charged.
+   */
+  const FEE_RATE = 0.0236;
+  const processingFee = Math.round(total * FEE_RATE);
+  const payable = total + processingFee;
 
   /**
    * Pay now: the profile has to be there (the desk needs to know who to call),
@@ -1489,6 +1497,16 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
                 </div>
                 )}
 
+              <div className="flex items-center justify-between gap-4 border-b border-dashed border-surface-line py-2.5">
+                <dt className="text-ink-900">Payment Processing Fee (2.36%)</dt>
+                <dd className="font-semibold text-ink-900">{inr(processingFee)}</dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 py-2.5">
+                <dt className="font-bold text-ink-900">Total to Pay</dt>
+                <dd className="font-extrabold text-ink-900">{inr(payable)}</dd>
+              </div>
+
               <div className="flex items-center justify-between gap-4 pt-3">
                 <dt className="text-[13.5px] lg:text-[15px] font-bold text-[#c0392b]">You Saved</dt>
                 <dd className="text-[13.5px] lg:text-[15px] font-bold text-[#c0392b]">{inr(discount)}</dd>
@@ -1523,8 +1541,8 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
                 <span aria-hidden="true" style={{ backgroundImage: plan.gradient }} className="absolute inset-0 opacity-[0.08]" />
                 <div className="relative">
                 <p className="text-[12.5px] lg:text-[14px] text-ink-700">Total Amount</p>
-                <p className="text-[20px] lg:text-2xl font-extrabold text-ink-900">{inr(total)}</p>
-                <p className="text-[12px] lg:text-[13px] text-ink-500">(Taxes Included)</p>
+                <p className="text-[20px] lg:text-2xl font-extrabold text-ink-900">{inr(payable)}</p>
+                <p className="text-[12px] lg:text-[13px] text-ink-500">(Taxes Included · incl. {inr(processingFee)} processing fee)</p>
 
                 <button
                   type="button"
@@ -1590,8 +1608,8 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
           >
             <div className="min-w-0 flex-1">
               <p className="text-[12.5px] lg:text-[14px] text-ink-700">Total Amount</p>
-              <p className="text-[17px] lg:text-xl font-extrabold text-ink-900">{inr(total)}</p>
-              <p className="text-[12px] lg:text-[13px] leading-tight text-ink-500">(Taxes Included)</p>
+              <p className="text-[17px] lg:text-xl font-extrabold text-ink-900">{inr(payable)}</p>
+              <p className="text-[12px] lg:text-[13px] leading-tight text-ink-500">(Taxes Included · incl. {inr(processingFee)} processing fee)</p>
             </div>
 
             <button
@@ -1613,7 +1631,7 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
       <PaySheet
         open={paying}
         onClose={() => setPaying(false)}
-        amount={total}
+        amount={payable}
         note={`Smira ${plan.label} membership`}
         busy={joining}
         error={failed}
