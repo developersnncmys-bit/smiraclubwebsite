@@ -8,6 +8,7 @@ import {
   membershipGiftConditions,
   membershipCompareHero, membershipOffer, membershipPlans, membershipPrivileges,
   membershipSharing, membershipTabs,
+  faqGroups,
 } from '@/lib/content';
 import Countdown from '@/components/ui/Countdown';
 import Icon from '@/components/ui/Icon';
@@ -15,6 +16,7 @@ import Portal from '@/components/ui/Portal';
 import MembershipQuiz from '@/components/membership/MembershipQuiz';
 import MembershipCompare from '@/components/membership/MembershipCompare';
 import PlanCouponPopup from '@/components/membership/PlanCouponPopup';
+import Accordion from '@/components/ui/Accordion';
 import { toSrc } from '@/lib/imageSlot';
 import { inr, shortDate } from '@/lib/format';
 import { api } from '@/lib/api';
@@ -26,6 +28,8 @@ import { saveMembership } from '@/lib/membership';
 import { getSessionToken } from '@/lib/session';
 import { hasAccount } from '@/lib/account';
 import { OPEN_AUTH } from '@/components/auth/AuthPopup';
+
+const membershipFaqs = faqGroups.find((g) => g.id === 'membership')?.items || [];
 
 /** A ticked square in the chosen plan's own colour, as the Figma's grid draws them. */
 function Tick({ on, colour = '#b8860b' }) {
@@ -1518,6 +1522,24 @@ export default function MembershipScreen({ hero, helper, compare, desk = [], off
             </div>
           </aside>
         </div>
+      )}
+
+      {/*
+        Questions people ask before they buy — the same answers as the FAQ
+        page, read from one place, so the two never disagree.
+      */}
+      {membershipFaqs.length > 0 && (
+        <section id="faq" className="shell scroll-mt-24 py-6 lg:py-10">
+          <h2 className="text-xl font-bold text-ink-900 lg:text-2xl">Membership FAQs</h2>
+          <div className="mt-4 grid gap-3 lg:grid-cols-2 lg:items-start">
+            {membershipFaqs.map((item, i) => (
+              <Accordion key={item.q} question={item.q} answer={item.a} defaultOpen={i === 0} />
+            ))}
+          </div>
+          <a href="/more/faqs" className="mt-4 inline-block text-[13.5px] font-semibold text-action-500 underline lg:text-[15px]">
+            See all FAQs
+          </a>
+        </section>
       )}
 
       {/*
