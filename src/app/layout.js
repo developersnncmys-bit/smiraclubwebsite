@@ -6,6 +6,7 @@ import UpgradeGate from '@/components/membership/UpgradeGate';
 import Attribution from '@/components/layout/Attribution';
 import AuthPopup from '@/components/auth/AuthPopup';
 import InstallPrompt from '@/components/layout/InstallPrompt';
+import MetaPixel from '@/components/layout/MetaPixel';
 import { site } from '@/lib/content';
 import './globals.css';
 
@@ -66,6 +67,8 @@ export default function RootLayout({ children }) {
       {/* Extensions (ColorZilla, Grammarly and friends) add attributes to the
           body before React hydrates; that mismatch is theirs, not ours. */}
       <body suppressHydrationWarning>
+        {/* Meta Pixel — every page, and each page moved to inside the site. */}
+        <MetaPixel />
         <Header />
         <Attribution />
         <AuthPopup />
